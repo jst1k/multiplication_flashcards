@@ -1,0 +1,818 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Multiplication Flash Cards</title>
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --panel: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --border: #dbe3ee;
+      --primary: #5b5ce2;
+      --primary-dark: #4546c7;
+      --accent: #0f9f8f;
+      --answer: #7c3aed;
+      --shadow: 0 18px 45px rgba(35, 48, 75, 0.12);
+      --radius: 20px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at top left, rgba(91, 92, 226, 0.12), transparent 32%),
+        radial-gradient(circle at bottom right, rgba(15, 159, 143, 0.11), transparent 28%),
+        var(--bg);
+    }
+
+    button,
+    input {
+      font: inherit;
+    }
+
+    button {
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .app-shell {
+      width: min(1180px, calc(100% - 32px));
+      margin: 24px auto;
+      min-height: calc(100vh - 48px);
+      display: grid;
+      grid-template-columns: 320px minmax(0, 1fr);
+      background: rgba(255, 255, 255, 0.84);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(255,255,255,0.8);
+      border-radius: 28px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .sidebar {
+      padding: 30px 26px;
+      background: rgba(255,255,255,0.94);
+      border-right: 1px solid var(--border);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 28px;
+    }
+
+    .brand-mark {
+      width: 46px;
+      height: 46px;
+      border-radius: 14px;
+      display: grid;
+      place-items: center;
+      background: linear-gradient(135deg, var(--primary), #8586ff);
+      color: #fff;
+      font-weight: 800;
+      font-size: 20px;
+      box-shadow: 0 10px 24px rgba(91, 92, 226, 0.28);
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 20px;
+      line-height: 1.1;
+    }
+
+    .brand p {
+      margin: 4px 0 0;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .section {
+      padding: 20px 0;
+      border-top: 1px solid var(--border);
+    }
+
+    .section:first-of-type {
+      border-top: 0;
+      padding-top: 0;
+    }
+
+    .section-title {
+      margin: 0 0 12px;
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #4b5563;
+    }
+
+    .table-actions {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .small-button {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      border-radius: 10px;
+      padding: 8px 11px;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .small-button:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .table-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    .table-chip {
+      position: relative;
+    }
+
+    .table-chip input {
+      position: absolute;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .table-chip span {
+      height: 42px;
+      display: grid;
+      place-items: center;
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      background: #fff;
+      font-weight: 800;
+      cursor: pointer;
+      transition: 0.18s ease;
+    }
+
+    .table-chip input:checked + span {
+      color: #fff;
+      background: var(--primary);
+      border-color: var(--primary);
+      transform: translateY(-1px);
+      box-shadow: 0 7px 16px rgba(91, 92, 226, 0.24);
+    }
+
+    .option-stack {
+      display: grid;
+      gap: 10px;
+    }
+
+    .radio-row,
+    .toggle-row {
+      min-height: 46px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: #fff;
+      cursor: pointer;
+    }
+
+    .radio-row span:first-of-type,
+    .toggle-row span:first-of-type {
+      font-weight: 700;
+    }
+
+    .radio-row input {
+      accent-color: var(--primary);
+      width: 18px;
+      height: 18px;
+    }
+
+    .switch {
+      position: relative;
+      width: 46px;
+      height: 26px;
+      flex: 0 0 auto;
+    }
+
+    .switch input {
+      position: absolute;
+      opacity: 0;
+    }
+
+    .slider {
+      position: absolute;
+      inset: 0;
+      border-radius: 999px;
+      background: #cfd6e2;
+      transition: 0.2s ease;
+    }
+
+    .slider::before {
+      content: "";
+      position: absolute;
+      width: 20px;
+      height: 20px;
+      left: 3px;
+      top: 3px;
+      border-radius: 50%;
+      background: #fff;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+      transition: 0.2s ease;
+    }
+
+    .switch input:checked + .slider {
+      background: var(--accent);
+    }
+
+    .switch input:checked + .slider::before {
+      transform: translateX(20px);
+    }
+
+    .start-button {
+      width: 100%;
+      border: 0;
+      border-radius: 14px;
+      padding: 14px 18px;
+      background: linear-gradient(135deg, var(--primary), #7475f1);
+      color: #fff;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 12px 24px rgba(91, 92, 226, 0.28);
+      transition: 0.18s ease;
+    }
+
+    .start-button:hover {
+      transform: translateY(-1px);
+      background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+    }
+
+    .main {
+      min-width: 0;
+      padding: 34px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 18px;
+      margin-bottom: 28px;
+    }
+
+    .topbar h2 {
+      margin: 0;
+      font-size: clamp(24px, 3vw, 34px);
+    }
+
+    .topbar p {
+      margin: 8px 0 0;
+      color: var(--muted);
+    }
+
+    .progress-pill {
+      flex: 0 0 auto;
+      padding: 10px 14px;
+      border-radius: 999px;
+      background: #eef0ff;
+      color: var(--primary-dark);
+      font-weight: 800;
+      border: 1px solid #dcdefe;
+    }
+
+    .study-area {
+      flex: 1;
+      min-height: 560px;
+      display: grid;
+      place-items: center;
+      padding: 12px 0;
+    }
+
+    .card-stage {
+      width: min(680px, 100%);
+      display: grid;
+      grid-template-columns: 74px minmax(0, 1fr) 74px;
+      align-items: center;
+      gap: 22px;
+    }
+
+    .nav-button {
+      width: 64px;
+      height: 64px;
+      border: 1px solid var(--border);
+      border-radius: 50%;
+      background: #fff;
+      color: var(--primary);
+      font-size: 32px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(35, 48, 75, 0.1);
+      transition: 0.18s ease;
+    }
+
+    .nav-button:hover {
+      transform: translateY(-2px);
+      border-color: var(--primary);
+      box-shadow: 0 12px 28px rgba(35, 48, 75, 0.15);
+    }
+
+    .nav-button:active {
+      transform: translateY(0);
+    }
+
+    .flashcard-wrap {
+      perspective: 1400px;
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      min-height: 380px;
+    }
+
+    .flashcard {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      border: 0;
+      padding: 0;
+      background: transparent;
+      cursor: pointer;
+      transform-style: preserve-3d;
+      transition: transform 0.55s cubic-bezier(.2,.72,.2,1);
+    }
+
+    .flashcard.flipped {
+      transform: rotateY(180deg);
+    }
+
+    .card-face {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      padding: 28px;
+      border-radius: 28px;
+      backface-visibility: hidden;
+      box-shadow: 0 20px 46px rgba(35, 48, 75, 0.16);
+      border: 1px solid rgba(255,255,255,0.8);
+      overflow: hidden;
+    }
+
+    .card-front {
+      background:
+        radial-gradient(circle at 20% 15%, rgba(255,255,255,0.9), transparent 26%),
+        linear-gradient(145deg, #ffffff, #f1f3ff);
+    }
+
+    .card-back {
+      transform: rotateY(180deg);
+      background:
+        radial-gradient(circle at 78% 18%, rgba(255,255,255,0.9), transparent 25%),
+        linear-gradient(145deg, #f7f3ff, #eee8ff);
+    }
+
+    .card-label {
+      position: absolute;
+      top: 24px;
+      left: 26px;
+      color: var(--muted);
+      text-transform: uppercase;
+      font-size: 12px;
+      font-weight: 900;
+      letter-spacing: 0.12em;
+    }
+
+    .problem {
+      font-size: clamp(62px, 10vw, 112px);
+      line-height: 1;
+      font-weight: 850;
+      letter-spacing: -0.06em;
+      color: var(--text);
+    }
+
+    .answer {
+      font-size: clamp(72px, 12vw, 132px);
+      line-height: 1;
+      font-weight: 900;
+      letter-spacing: -0.06em;
+      color: var(--answer);
+    }
+
+    .flip-hint {
+      position: absolute;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%);
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .status-row {
+      grid-column: 2;
+      text-align: center;
+      color: var(--muted);
+      font-size: 14px;
+      font-weight: 650;
+      margin-top: 2px;
+    }
+
+    .empty-state {
+      width: min(560px, 100%);
+      padding: 42px;
+      border-radius: 24px;
+      border: 1px dashed #bcc6d6;
+      background: rgba(255,255,255,0.65);
+      text-align: center;
+      color: var(--muted);
+    }
+
+    .empty-state strong {
+      display: block;
+      margin-bottom: 8px;
+      color: var(--text);
+      font-size: 20px;
+    }
+
+    @media (max-width: 880px) {
+      .app-shell {
+        grid-template-columns: 1fr;
+        width: min(760px, calc(100% - 20px));
+        margin: 10px auto;
+        min-height: calc(100vh - 20px);
+      }
+
+      .sidebar {
+        border-right: 0;
+        border-bottom: 1px solid var(--border);
+      }
+
+      .sidebar-inner {
+        display: grid;
+        grid-template-columns: 1.2fr 1fr;
+        gap: 22px;
+      }
+
+      .brand {
+        grid-column: 1 / -1;
+        margin-bottom: 4px;
+      }
+
+      .section {
+        border-top: 0;
+        padding: 0;
+      }
+
+      .start-button {
+        grid-column: 1 / -1;
+      }
+
+      .main {
+        padding: 28px 20px;
+      }
+
+      .study-area {
+        min-height: 500px;
+      }
+    }
+
+    @media (max-width: 620px) {
+      .sidebar-inner {
+        grid-template-columns: 1fr;
+      }
+
+      .brand,
+      .start-button {
+        grid-column: auto;
+      }
+
+      .topbar {
+        align-items: center;
+      }
+
+      .topbar p {
+        display: none;
+      }
+
+      .main {
+        padding: 22px 14px 28px;
+      }
+
+      .study-area {
+        min-height: 430px;
+      }
+
+      .card-stage {
+        grid-template-columns: 52px minmax(0, 1fr) 52px;
+        gap: 8px;
+      }
+
+      .nav-button {
+        width: 48px;
+        height: 48px;
+        font-size: 26px;
+      }
+
+      .flashcard-wrap {
+        min-height: 300px;
+      }
+
+      .card-face {
+        border-radius: 22px;
+      }
+
+      .status-row {
+        grid-column: 1 / -1;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        scroll-behavior: auto !important;
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="sidebar-inner">
+        <div class="brand">
+          <div class="brand-mark">×</div>
+          <div>
+            <h1>Multiplication Flash Cards</h1>
+            <p>Practice tables from 1 through 12</p>
+          </div>
+        </div>
+
+        <section class="section">
+          <h2 class="section-title">Choose tables</h2>
+          <div class="table-actions">
+            <button class="small-button" id="selectAllBtn" type="button">Select all</button>
+            <button class="small-button" id="clearAllBtn" type="button">Clear</button>
+          </div>
+          <div class="table-grid" id="tableGrid"></div>
+        </section>
+
+        <section class="section">
+          <h2 class="section-title">Card order</h2>
+          <div class="option-stack">
+            <label class="radio-row">
+              <span>In order</span>
+              <input type="radio" name="order" value="ordered" checked />
+            </label>
+            <label class="radio-row">
+              <span>Random</span>
+              <input type="radio" name="order" value="random" />
+            </label>
+            <label class="toggle-row">
+              <span>Randomly swap factors</span>
+              <span class="switch" aria-hidden="true">
+                <input id="swapFactors" type="checkbox" />
+                <span class="slider"></span>
+              </span>
+            </label>
+          </div>
+        </section>
+
+        <button class="start-button" id="startBtn" type="button">Build Flash Cards</button>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div>
+          <h2>Flash-card practice</h2>
+          <p>Click the card to reveal or hide the answer.</p>
+        </div>
+        <div class="progress-pill" id="progressPill">0 of 0</div>
+      </header>
+
+      <section class="study-area" id="studyArea">
+        <div class="empty-state">
+          <strong>Select one or more tables</strong>
+          Choose your settings, then press <em>Build Flash Cards</em>.
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    (() => {
+      "use strict";
+
+      const tableGrid = document.getElementById("tableGrid");
+      const selectAllBtn = document.getElementById("selectAllBtn");
+      const clearAllBtn = document.getElementById("clearAllBtn");
+      const startBtn = document.getElementById("startBtn");
+      const studyArea = document.getElementById("studyArea");
+      const progressPill = document.getElementById("progressPill");
+      const swapFactors = document.getElementById("swapFactors");
+
+      let cards = [];
+      let currentIndex = 0;
+
+      function buildTableChoices() {
+        const fragment = document.createDocumentFragment();
+
+        for (let number = 1; number <= 12; number += 1) {
+          const label = document.createElement("label");
+          label.className = "table-chip";
+
+          const input = document.createElement("input");
+          input.type = "checkbox";
+          input.value = String(number);
+          input.checked = number === 2 || number === 3;
+
+          const span = document.createElement("span");
+          span.textContent = number;
+
+          label.append(input, span);
+          fragment.appendChild(label);
+        }
+
+        tableGrid.appendChild(fragment);
+      }
+
+      function getSelectedTables() {
+        return [...tableGrid.querySelectorAll('input[type="checkbox"]:checked')]
+          .map(input => Number(input.value));
+      }
+
+      function getOrderMode() {
+        return document.querySelector('input[name="order"]:checked').value;
+      }
+
+      function shuffle(array) {
+        const copy = [...array];
+        for (let i = copy.length - 1; i > 0; i -= 1) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [copy[i], copy[j]] = [copy[j], copy[i]];
+        }
+        return copy;
+      }
+
+      function createCards() {
+        const selectedTables = getSelectedTables();
+
+        if (selectedTables.length === 0) {
+          cards = [];
+          currentIndex = 0;
+          renderEmptyState("Select at least one table", "Choose one or more numbers before building the deck.");
+          return;
+        }
+
+        let newCards = [];
+
+        for (const table of selectedTables) {
+          for (let multiplier = 1; multiplier <= 12; multiplier += 1) {
+            let left = table;
+            let right = multiplier;
+
+            if (swapFactors.checked && Math.random() < 0.5) {
+              [left, right] = [right, left];
+            }
+
+            newCards.push({
+              table,
+              multiplier,
+              left,
+              right,
+              answer: table * multiplier
+            });
+          }
+        }
+
+        if (getOrderMode() === "random") {
+          newCards = shuffle(newCards);
+        }
+
+        cards = newCards;
+        currentIndex = 0;
+        renderCard();
+      }
+
+      function renderEmptyState(title, message) {
+        progressPill.textContent = "0 of 0";
+        studyArea.innerHTML = `
+          <div class="empty-state">
+            <strong>${title}</strong>
+            ${message}
+          </div>
+        `;
+      }
+
+      function renderCard() {
+        if (cards.length === 0) {
+          renderEmptyState("No cards available", "Select one or more tables and build the deck.");
+          return;
+        }
+
+        const card = cards[currentIndex];
+        progressPill.textContent = `${currentIndex + 1} of ${cards.length}`;
+
+        studyArea.innerHTML = `
+          <div class="card-stage">
+            <button class="nav-button" id="prevBtn" type="button" aria-label="Previous card">←</button>
+
+            <div class="flashcard-wrap">
+              <button class="flashcard" id="flashcard" type="button" aria-label="Flip card to reveal answer" aria-pressed="false">
+                <span class="card-face card-front">
+                  <span class="card-label">Problem</span>
+                  <span class="problem">${card.left} × ${card.right}</span>
+                  <span class="flip-hint">Click to reveal the answer</span>
+                </span>
+
+                <span class="card-face card-back">
+                  <span class="card-label">Answer</span>
+                  <span class="answer">${card.answer}</span>
+                  <span class="flip-hint">Click to show the problem</span>
+                </span>
+              </button>
+            </div>
+
+            <button class="nav-button" id="nextBtn" type="button" aria-label="Next card">→</button>
+            <div class="status-row">Use ← and → to move between cards. Press Space or Enter to flip.</div>
+          </div>
+        `;
+
+        const flashcard = document.getElementById("flashcard");
+        document.getElementById("prevBtn").addEventListener("click", showPrevious);
+        document.getElementById("nextBtn").addEventListener("click", showNext);
+
+        flashcard.addEventListener("click", () => {
+          const isFlipped = flashcard.classList.toggle("flipped");
+          flashcard.setAttribute("aria-pressed", String(isFlipped));
+          flashcard.setAttribute(
+            "aria-label",
+            isFlipped ? "Flip card to show problem" : "Flip card to reveal answer"
+          );
+        });
+      }
+
+      function showPrevious() {
+        if (cards.length === 0) return;
+        currentIndex = (currentIndex - 1 + cards.length) % cards.length;
+        renderCard();
+      }
+
+      function showNext() {
+        if (cards.length === 0) return;
+        currentIndex = (currentIndex + 1) % cards.length;
+        renderCard();
+      }
+
+      selectAllBtn.addEventListener("click", () => {
+        tableGrid.querySelectorAll('input[type="checkbox"]').forEach(input => {
+          input.checked = true;
+        });
+      });
+
+      clearAllBtn.addEventListener("click", () => {
+        tableGrid.querySelectorAll('input[type="checkbox"]').forEach(input => {
+          input.checked = false;
+        });
+      });
+
+      startBtn.addEventListener("click", createCards);
+
+      document.addEventListener("keydown", event => {
+        const flashcard = document.getElementById("flashcard");
+
+        if (event.key === "ArrowLeft") {
+          event.preventDefault();
+          showPrevious();
+        } else if (event.key === "ArrowRight") {
+          event.preventDefault();
+          showNext();
+        } else if ((event.key === " " || event.key === "Enter") && flashcard) {
+          event.preventDefault();
+          flashcard.click();
+        }
+      });
+
+      buildTableChoices();
+      createCards();
+    })();
+  </script>
+</body>
+</html>
